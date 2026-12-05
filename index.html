@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Language Quest — Ежедневные миссии</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #263349;
+      --surface: #0b1120;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --es-badge: #f59e0b;
+      --en-badge: #38bdf8;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --error: #ef4444;
+      --border: #334155;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stat-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Lesson Grid */
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 0 0 14px;
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+
+    .lesson-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .lesson-card:hover {
+      background: var(--card-hover);
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .lesson-card.completed {
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .day-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .lang-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .lang-es {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--es-badge);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .lang-en {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--en-badge);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .lesson-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .lesson-topic {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .status-done {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .status-new {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Active Lesson View */
+    .hidden {
+      display: none !important;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      background: var(--card);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      background: var(--surface);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #818cf8);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    /* Reading Box */
+    .reading-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .reading-header h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-audio {
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #c7d2fe;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-audio:hover {
+      background: rgba(99, 102, 241, 0.28);
+    }
+
+    .story-text {
+      font-size: 1.12rem;
+      line-height: 1.75;
+      background: var(--surface);
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .story-text p {
+      margin: 0 0 12px;
+    }
+
+    .story-text p:last-child {
+      margin-bottom: 0;
+    }
+
+    .vocab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .vocab-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 0.88rem;
+    }
+
+    .vocab-chip strong {
+      color: #a5b4fc;
+    }
+
+    /* Question Box */
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .q-type-tag {
+      background: rgba(255, 255, 255, 0.07);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .q-prompt {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 0 0 18px;
+    }
+
+    .q-subquote {
+      background: var(--surface);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 1.02rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #131c31;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.16);
+      color: #ecfdf5;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--error);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fef2f2;
+    }
+
+    /* Audio Trap Box */
+    .audio-trap-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .audio-trap-box p {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Fill in the blank */
+    .fill-sentence {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 1.18rem;
+      margin-bottom: 14px;
+      line-height: 1.7;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 74px;
+      border-bottom: 2px solid var(--primary);
+      color: #a5b4fc;
+      text-align: center;
+      font-weight: 700;
+      padding: 0 6px;
+    }
+
+    .fill-input {
+      width: 100%;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 1.12rem;
+      font-weight: 600;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .fill-input:focus {
+      border-color: var(--primary);
+    }
+
+    .accent-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .accent-btn {
+      background: #283548;
+      border: 1px solid #475569;
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .accent-btn:hover {
+      background: var(--primary);
+      border-color: #818cf8;
+    }
+
+    /* Match Pairs */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      color: var(--text);
+      padding: 13px 12px;
+      border-radius: 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .match-card.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.22);
+    }
+
+    .match-card.matched {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+      cursor: default;
+      opacity: 0.72;
+    }
+
+    .match-card.wrong-flash {
+      border-color: var(--error);
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    /* Sentence Builder */
+    .builder-tray {
+      min-height: 58px;
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .builder-bank {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .word-chip {
+      background: #283548;
+      border: 1px solid #475569;
+      color: var(--text);
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .word-chip.in-tray {
+      background: var(--primary);
+      border-color: #818cf8;
+    }
+
+    .word-chip:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+    }
+
+    .feedback-box.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    .feedback-box.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    .feedback-box.bad {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fecaca;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 15px 20px;
+      border-radius: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Summary View */
+    .summary-card {
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .summary-emoji {
+      font-size: 3.2rem;
+      margin-bottom: 8px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .sum-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 14px;
+    }
+
+    .sum-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #a5b4fc;
+    }
+
+    .sum-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .tg-status {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .mistakes-review {
+      text-align: left;
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .mistakes-review h4 {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .mistakes-review ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.9rem;
+    }
+
+    .mistakes-review li {
+      margin-bottom: 6px;
+    }
+
+    .footer-tools {
+      margin-top: 32px;
+      text-align: center;
+    }
+
+    .link-muted {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🎯 Language Quest</h1>
+        <p>Пн–Пт: Español 🇨🇷 • Сб–Вс: English 🇬🇧</p>
+      </div>
+      <div class="stats-bar">
+        <div class="stat-pill" title="Выполнено миссий">✅ <span id="completedCount">0</span></div>
+        <div class="stat-pill" title="Заработано баллов">⭐ <span id="totalStars">0</span></div>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main id="homeView">
+      <h2 class="section-title">Твои миссии на неделю</h2>
+      <div class="lessons-grid" id="lessonsGrid"></div>
+      <div class="footer-tools">
+        <button class="link-muted" onclick="resetAllProgress()">Сбросить локальный прогресс на этом устройстве</button>
+      </div>
+    </main>
+
+    <!-- LESSON SCREEN -->
+    <section id="lessonView" class="hidden">
+      <div class="top-nav">
+        <button class="btn-ghost" onclick="exitLesson()">← К списку</button>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="progressBar"></div>
+        </div>
+        <span id="stepIndicator" style="font-size:0.88rem; font-weight:700; color:var(--text-muted);">Чтение</span>
+      </div>
+
+      <!-- STEP 0: READING -->
+      <div id="readingStep" class="panel">
+        <div class="reading-header">
+          <div>
+            <span id="lessonDayBadge" class="day-label"></span>
+            <h2 id="lessonTitle"></h2>
+          </div>
+          <div class="audio-controls">
+            <button class="btn-audio" onclick="speakText(currentLesson.text, 1.0)">🔊 Слушать</button>
+            <button class="btn-audio" onclick="speakText(currentLesson.text, 0.78)">🐢 Медленно</button>
+          </div>
+        </div>
+
+        <div class="story-text" id="storyContainer"></div>
+
+        <div style="margin-bottom: 14px;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">
+            💡 Полезные фразы из текста (обрати внимание перед заданиями):
+          </div>
+          <div class="vocab-list" id="vocabContainer"></div>
+        </div>
+
+        <button class="btn-primary" onclick="startQuestions()">Я прочитала — перейти к заданиям →</button>
+      </div>
+
+      <!-- STEP 1..N: QUESTIONS -->
+      <div id="questionStep" class="panel hidden">
+        <div class="q-meta">
+          <span class="q-type-tag" id="qTypeTag"></span>
+          <span id="qCounter"></span>
+        </div>
+
+        <p class="q-prompt" id="qPrompt"></p>
+        <div class="q-subquote hidden" id="qSubquote"></div>
+
+        <!-- Audio Trap Player -->
+        <div class="audio-trap-box hidden" id="audioTrapBox">
+          <p>Нажми на кнопку, внимательно послушай фразу и выбери правильный смысл ниже:</p>
+          <div class="audio-controls" style="justify-content:center;">
+            <button class="btn-audio" onclick="speakCurrentAudioTrap(1.0)">🔊 Послушать фразу</button>
+            <button class="btn-audio" onclick="speakCurrentAudioTrap(0.75)">🐢 Медленно</button>
+          </div>
+        </div>
+
+        <!-- Multiple Choice Container (used for mcq and audio) -->
+        <div class="options-list hidden" id="mcqContainer"></div>
+
+        <!-- Fill in the Blank Container -->
+        <div id="fillContainer" class="hidden">
+          <div class="fill-sentence" id="fillSentence"></div>
+          <input type="text" id="fillInput" class="fill-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Впиши одно слово..." />
+          <div class="accent-bar hidden" id="accentBar">
+            <button type="button" class="accent-btn" onclick="insertAccent('á')">á</button>
+            <button type="button" class="accent-btn" onclick="insertAccent('é')">é</button>
+            <button type="button" class="accent-btn" onclick="insertAccent('í')">í</button>
+            <button type="button" class="accent-btn" onclick="insertAccent('ó')">ó</button>
+            <button type="button" class="accent-btn" onclick="insertAccent('ú')">ú</button>
+            <button type="button" class="accent-btn" onclick="insertAccent('ñ')">ñ</button>
+          </div>
+          <button class="btn-primary" id="checkFillBtn" onclick="checkFillAnswer()" style="margin-top:4px;">Проверить слово</button>
+        </div>
+
+        <!-- Match Pairs Container -->
+        <div id="matchContainer" class="hidden">
+          <div class="match-grid">
+            <div class="match-col" id="matchLeftCol"></div>
+            <div class="match-col" id="matchRightCol"></div>
+          </div>
+        </div>
+
+        <!-- Sentence Builder Container -->
+        <div id="builderContainer" class="hidden">
+          <div class="builder-tray" id="builderTray"></div>
+          <div class="builder-bank" id="builderBank"></div>
+          <button class="btn-primary" id="checkBuilderBtn" onclick="checkBuilderAnswer()" style="margin-top:4px;">Проверить фразу</button>
+        </div>
+
+        <div class="feedback-box hidden" id="feedbackBox"></div>
+        <button class="btn-primary hidden" id="nextQuestionBtn" onclick="nextQuestion()">Дальше →</button>
+      </div>
+
+      <!-- FINAL SUMMARY -->
+      <div id="summaryStep" class="panel summary-card hidden">
+        <div class="summary-emoji" id="sumEmoji">🎉</div>
+        <h2 id="sumTitle" style="margin:0 0 6px;">Миссия выполнена!</h2>
+        <p id="sumSubtitle" style="margin:0; color:var(--text-muted);"></p>
+
+        <div class="summary-stats">
+          <div class="sum-box">
+            <div class="sum-val" id="sumScore">0/0</div>
+            <div class="sum-lbl">С первой попытки</div>
+          </div>
+          <div class="sum-box">
+            <div class="sum-val" id="sumTime">0:00</div>
+            <div class="sum-lbl">Время</div>
+          </div>
+          <div class="sum-box">
+            <div class="sum-val" id="sumStars">+0 ⭐</div>
+            <div class="sum-lbl">Награда</div>
+          </div>
+        </div>
+
+        <div class="tg-status" id="tgStatusBox">Отправка отчета папе...</div>
+        <button class="btn-ghost" id="copyReportBtn" onclick="copyReportToClipboard()" style="margin-top:10px;">📋 Скопировать отчет вручную</button>
+
+        <div class="mistakes-review hidden" id="mistakesReviewBox">
+          <h4>На что обратить внимание в следующий раз:</h4>
+          <ul id="mistakesList"></ul>
+        </div>
+
+        <button class="btn-primary" onclick="exitLesson()">Вернуться к списку миссий</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- База уроков -->
+  <script src="lessons.js"></script>
+
+  <script>
+    let currentLesson = null;
+    let currentQIndex = 0;
+    let startTime = 0;
+    let firstAttemptResults = [];
+    let currentQuestionFailedOnce = false;
+    let builderSelected = [];
+    let lastReportText = "";
+
+    // Match state
+    let matchSelectedLeft = null;
+    let matchMatchedCount = 0;
+    let matchRightOrder = [];
+
+    function getProgress() {
+      try {
+        return JSON.parse(localStorage.getItem("lq_progress_v2") || '{"completed":{},"stars":0}');
+      } catch (e) {
+        return { completed: {}, stars: 0 };
+      }
+    }
+
+    function saveProgress(data) {
+      localStorage.setItem("lq_progress_v2", JSON.stringify(data));
+    }
+
+    function renderHome() {
+      const progress = getProgress();
+      const grid = document.getElementById("lessonsGrid");
+      grid.innerHTML = "";
+
+      const completedKeys = Object.keys(progress.completed);
+      document.getElementById("completedCount").textContent = completedKeys.length;
+      document.getElementById("totalStars").textContent = progress.stars || 0;
+
+      LESSONS.forEach((lesson) => {
+        const doneInfo = progress.completed[lesson.id];
+        const card = document.createElement("div");
+        card.className = "lesson-card" + (doneInfo ? " completed" : "");
+        card.onclick = () => openLesson(lesson.id);
+
+        const langClass = lesson.lang === "es" ? "lang-es" : "lang-en";
+        const langLabel = lesson.lang === "es" ? "🇨🇷 Español" : "🇬🇧 English";
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="day-label">${lesson.day}</span>
+              <span class="lang-badge ${langClass}">${langLabel}</span>
+            </div>
+            <h3>${lesson.title}</h3>
+            <p class="lesson-topic">${lesson.grammarFocus}</p>
+          </div>
+          <div class="card-footer">
+            <span>${lesson.questions.length} заданий • ~10 мин</span>
+            ${
+              doneInfo
+                ? `<span class="status-done">✅ Пройдено (${doneInfo.score}/${doneInfo.total})</span>`
+                : `<span class="status-new">Начать →</span>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openLesson(id) {
+      currentLesson = LESSONS.find((l) => l.id === id);
+      if (!currentLesson) return;
+
+      stopAudio();
+      currentQIndex = 0;
+      firstAttemptResults = [];
+      startTime = Date.now();
+
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("lessonView").classList.remove("hidden");
+      document.getElementById("readingStep").classList.remove("hidden");
+      document.getElementById("questionStep").classList.add("hidden");
+      document.getElementById("summaryStep").classList.add("hidden");
+
+      document.getElementById("progressBar").style.width = "8%";
+      document.getElementById("stepIndicator").textContent = "Шаг 1: Чтение";
+      document.getElementById("lessonDayBadge").textContent = currentLesson.day + " • " + currentLesson.grammarFocus;
+      document.getElementById("lessonTitle").textContent = currentLesson.title;
+
+      const storyBox = document.getElementById("storyContainer");
+      storyBox.innerHTML = currentLesson.text
+        .split("\n")
+        .filter((p) => p.trim() !== "")
+        .map((p) => `<p>${p}</p>`)
+        .join("");
+
+      const vocabBox = document.getElementById("vocabContainer");
+      vocabBox.innerHTML = (currentLesson.vocab || [])
+        .map((v) => `<div class="vocab-chip"><strong>${v.term}</strong> — ${v.ru}</div>`)
+        .join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function speakText(text, rate) {
+      if (!("speechSynthesis" in window)) {
+        alert("Твой браузер не поддерживает встроенную озвучку.");
+        return;
+      }
+      stopAudio();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = currentLesson.lang === "es" ? "es-MX" : "en-US";
+      utterance.rate = rate;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentAudioTrap(rate) {
+      const q = currentLesson.questions[currentQIndex];
+      if (q && q.audioText) {
+        speakText(q.audioText, rate);
+      }
+    }
+
+    function stopAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function startQuestions() {
+      stopAudio();
+      document.getElementById("readingStep").classList.add("hidden");
+      document.getElementById("questionStep").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      stopAudio();
+      const total = currentLesson.questions.length;
+      const q = currentLesson.questions[currentQIndex];
+      currentQuestionFailedOnce = false;
+
+      const pct = Math.round(((currentQIndex + 1) / (total + 1)) * 100);
+      document.getElementById("progressBar").style.width = pct + "%";
+      document.getElementById("stepIndicator").textContent = `Вопрос ${currentQIndex + 1} из ${total}`;
+      document.getElementById("qCounter").textContent = `${currentQIndex + 1} / ${total}`;
+      document.getElementById("qTypeTag").textContent = q.tag || "Практика";
+      document.getElementById("qPrompt").textContent = q.prompt;
+
+      const subquote = document.getElementById("qSubquote");
+      if (q.quote) {
+        subquote.textContent = q.quote;
+        subquote.classList.remove("hidden");
+      } else {
+        subquote.classList.add("hidden");
+      }
+
+      const feedback = document.getElementById("feedbackBox");
+      feedback.classList.add("hidden");
+      feedback.className = "feedback-box hidden";
+      document.getElementById("nextQuestionBtn").classList.add("hidden");
+
+      // Hide all interactive containers
+      document.getElementById("audioTrapBox").classList.add("hidden");
+      document.getElementById("mcqContainer").classList.add("hidden");
+      document.getElementById("builderContainer").classList.add("hidden");
+      document.getElementById("fillContainer").classList.add("hidden");
+      document.getElementById("matchContainer").classList.add("hidden");
+
+      const qType = q.type || "mcq";
+
+      if (qType === "builder") {
+        document.getElementById("builderContainer").classList.remove("hidden");
+        initBuilder(q);
+      } else if (qType === "fill") {
+        document.getElementById("fillContainer").classList.remove("hidden");
+        initFill(q);
+      } else if (qType === "match") {
+        document.getElementById("matchContainer").classList.remove("hidden");
+        initMatch(q);
+      } else if (qType === "audio") {
+        document.getElementById("audioTrapBox").classList.remove("hidden");
+        document.getElementById("mcqContainer").classList.remove("hidden");
+        renderMcqOptions(q);
+      } else {
+        document.getElementById("mcqContainer").classList.remove("hidden");
+        renderMcqOptions(q);
+      }
+    }
+
+    /* 1. MCQ & AUDIO TRAP */
+    function renderMcqOptions(q) {
+      const mcqBox = document.getElementById("mcqContainer");
+      mcqBox.innerHTML = "";
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = optText;
+        btn.onclick = () => handleMcqChoice(idx, btn);
+        mcqBox.appendChild(btn);
+      });
+    }
+
+    function handleMcqChoice(selectedIdx, btnElement) {
+      const q = currentLesson.questions[currentQIndex];
+      const isCorrect = selectedIdx === q.correct;
+
+      if (isCorrect) {
+        document.querySelectorAll("#mcqContainer .option-btn").forEach((b) => (b.disabled = true));
+        btnElement.classList.add("correct");
+
+        if (!currentQuestionFailedOnce) {
+          firstAttemptResults.push({
+            qIndex: currentQIndex + 1,
+            tag: q.tag || "Практика",
+            passedFirstTry: true,
+            userFirstChoice: q.options[selectedIdx],
+            correctText: q.options[q.correct]
+          });
+        }
+
+        let okMsg = q.explanation || "Отлично, всё верно!";
+        if (q.type === "audio" && q.audioText) {
+          okMsg = `Прозвучало: «${q.audioText}». ${okMsg}`;
+        }
+        showFeedback("ok", okMsg);
+        document.getElementById("nextQuestionBtn").classList.remove("hidden");
+      } else {
+        btnElement.classList.add("wrong");
+        btnElement.disabled = true;
+
+        if (!currentQuestionFailedOnce) {
+          currentQuestionFailedOnce = true;
+          firstAttemptResults.push({
+            qIndex: currentQIndex + 1,
+            tag: q.tag || "Практика",
+            passedFirstTry: false,
+            userFirstChoice: q.options[selectedIdx],
+            correctText: q.options[q.correct]
+          });
+        }
+
+        showFeedback("bad", (q.hint || "Не совсем так, попробуй другой вариант.") + " Выбери правильный ответ, чтобы двигаться дальше.");
+      }
+    }
+
+    /* 2. FILL IN THE BLANK */
+    function stripAccents(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function initFill(q) {
+      const sentenceEl = document.getElementById("fillSentence");
+      const htmlSentence = q.sentence.replace("___", `<span class="blank-slot" id="blankPreview">___</span>`);
+      sentenceEl.innerHTML = htmlSentence;
+
+      const input = document.getElementById("fillInput");
+      input.value = "";
+      input.disabled = false;
+      input.oninput = () => {
+        const preview = document.getElementById("blankPreview");
+        if (preview) preview.textContent = input.value.trim() || "___";
+      };
+      input.onkeydown = (e) => {
+        if (e.key === "Enter" && !input.disabled) {
+          checkFillAnswer();
+        }
+      };
+
+      const accentBar = document.getElementById("accentBar");
+      if (currentLesson.lang === "es") {
+        accentBar.classList.remove("hidden");
+      } else {
+        accentBar.classList.add("hidden");
+      }
+
+      const checkBtn = document.getElementById("checkFillBtn");
+      checkBtn.classList.remove("hidden");
+      checkBtn.disabled = false;
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function insertAccent(ch) {
+      const input = document.getElementById("fillInput");
+      if (input.disabled) return;
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.slice(0, start) + ch + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(start + 1, start + 1);
+      const preview = document.getElementById("blankPreview");
+      if (preview) preview.textContent = input.value.trim() || "___";
+    }
+
+    function checkFillAnswer() {
+      const q = currentLesson.questions[currentQIndex];
+      const input = document.getElementById("fillInput");
+      const userVal = input.value.trim().toLowerCase();
+      if (!userVal) return;
+
+      const accepted = (Array.isArray(q.answer) ? q.answer : [q.answer]).map((a) => a.trim().toLowerCase());
+      const exactMatch = accepted.includes(userVal);
+
+      if (exactMatch) {
+        input.disabled = true;
+        document.getElementById("checkFillBtn").classList.add("hidden");
+
+        if (!currentQuestionFailedOnce) {
+          firstAttemptResults.push({
+            qIndex: currentQIndex + 1,
+            tag: q.tag || "Ввод слова",
+            passedFirstTry: true,
+            userFirstChoice: input.value.trim(),
+            correctText: accepted[0]
+          });
+        }
+
+        showFeedback("ok", q.explanation || `Отлично! Правильное слово: «${accepted[0]}».`);
+        document.getElementById("nextQuestionBtn").classList.remove("hidden");
+        return;
+      }
+
+      // Gentle accent nudge for Spanish without harsh failure
+      const accentlessMatch = accepted.some((a) => stripAccents(a) === stripAccents(userVal));
+      if (accentlessMatch && currentLesson.lang === "es") {
+        showFeedback("warn", "Слово угадано верно, но не хватает ударения (или ñ)! Поставь нужную букву с панели á é í ó ú ñ под полем и нажми «Проверить».");
+        return;
+      }
+
+      if (!currentQuestionFailedOnce) {
+        currentQuestionFailedOnce = true;
+        firstAttemptResults.push({
+          qIndex: currentQIndex + 1,
+          tag: q.tag || "Ввод слова",
+          passedFirstTry: false,
+          userFirstChoice: input.value.trim(),
+          correctText: accepted[0]
+        });
+      }
+
+      showFeedback("bad", (q.hint || "Попробуй другую форму глагола.") + " Исправь слово и нажми «Проверить».");
+    }
+
+    /* 3. MATCH PAIRS */
+    function initMatch(q) {
+      matchSelectedLeft = null;
+      matchMatchedCount = 0;
+
+      // Shuffle right indices deterministically-random
+      matchRightOrder = q.pairs.map((p, idx) => ({ idx, text: p.right }));
+      for (let i = matchRightOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [matchRightOrder[i], matchRightOrder[j]] = [matchRightOrder[j], matchRightOrder[i]];
+      }
+
+      const leftCol = document.getElementById("matchLeftCol");
+      const rightCol = document.getElementById("matchRightCol");
+      leftCol.innerHTML = "";
+      rightCol.innerHTML = "";
+
+      q.pairs.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "match-card";
+        btn.id = `ml_${idx}`;
+        btn.textContent = p.left;
+        btn.onclick = () => selectMatchLeft(idx);
+        leftCol.appendChild(btn);
+      });
+
+      matchRightOrder.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "match-card";
+        btn.id = `mr_${item.idx}`;
+        btn.textContent = item.text;
+        btn.onclick = () => selectMatchRight(item.idx);
+        rightCol.appendChild(btn);
+      });
+    }
+
+    function selectMatchLeft(idx) {
+      const btn = document.getElementById(`ml_${idx}`);
+      if (btn.classList.contains("matched")) return;
+      document.querySelectorAll("#matchLeftCol .match-card").forEach((c) => c.classList.remove("selected"));
+      btn.classList.add("selected");
+      matchSelectedLeft = idx;
+    }
+
+    function selectMatchRight(rightIdx) {
+      const q = currentLesson.questions[currentQIndex];
+      const rightBtn = document.getElementById(`mr_${rightIdx}`);
+      if (rightBtn.classList.contains("matched")) return;
+
+      if (matchSelectedLeft === null) {
+        showFeedback("warn", "Сначала выбери карточку в левом столбике, а потом её пару справа.");
+        return;
+      }
+
+      const leftBtn = document.getElementById(`ml_${matchSelectedLeft}`);
+
+      if (matchSelectedLeft === rightIdx) {
+        leftBtn.classList.remove("selected");
+        leftBtn.classList.add("matched");
+        rightBtn.classList.add("matched");
+        matchSelectedLeft = null;
+        matchMatchedCount++;
+
+        document.getElementById("feedbackBox").classList.add("hidden");
+
+        if (matchMatchedCount === q.pairs.length) {
+          if (!currentQuestionFailedOnce) {
+            firstAttemptResults.push({
+              qIndex: currentQIndex + 1,
+              tag: q.tag || "Пары",
+              passedFirstTry: true,
+              userFirstChoice: "Все пары верно",
+              correctText: "Все пары верно"
+            });
+          }
+          showFeedback("ok", q.explanation || "Отлично! Все пары соединены без ошибок.");
+          document.getElementById("nextQuestionBtn").classList.remove("hidden");
+        }
+      } else {
+        leftBtn.classList.add("wrong-flash");
+        rightBtn.classList.add("wrong-flash");
+
+        if (!currentQuestionFailedOnce) {
+          currentQuestionFailedOnce = true;
+          const wrongLeftText = q.pairs[matchSelectedLeft].left;
+          const wrongRightText = q.pairs[rightIdx].right;
+          const trueRightText = q.pairs[matchSelectedLeft].right;
+          firstAttemptResults.push({
+            qIndex: currentQIndex + 1,
+            tag: q.tag || "Пары",
+            passedFirstTry: false,
+            userFirstChoice: `${wrongLeftText} → ${wrongRightText}`,
+            correctText: `${wrongLeftText} → ${trueRightText}`
+          });
+        }
+
+        showFeedback("bad", "Не совпало! Попробуй соединить с другим вариантом.");
+        setTimeout(() => {
+          leftBtn.classList.remove("wrong-flash", "selected");
+          rightBtn.classList.remove("wrong-flash");
+          matchSelectedLeft = null;
+        }, 450);
+      }
+    }
+
+    /* 4. SENTENCE BUILDER */
+    function initBuilder(q) {
+      builderSelected = [];
+      const checkBtn = document.getElementById("checkBuilderBtn");
+      checkBtn.disabled = false;
+      checkBtn.classList.remove("hidden");
+      renderBuilderState(q);
+    }
+
+    function renderBuilderState(q) {
+      const tray = document.getElementById("builderTray");
+      const bank = document.getElementById("builderBank");
+      tray.innerHTML = "";
+      bank.innerHTML = "";
+
+      if (builderSelected.length === 0) {
+        tray.innerHTML = `<span style="color:var(--text-muted); font-size:0.9rem;">Нажимай на слова ниже, чтобы собрать фразу...</span>`;
+      } else {
+        builderSelected.forEach((wordObj, pos) => {
+          const chip = document.createElement("button");
+          chip.className = "word-chip in-tray";
+          chip.textContent = wordObj.text;
+          chip.onclick = () => {
+            builderSelected.splice(pos, 1);
+            renderBuilderState(q);
+          };
+          tray.appendChild(chip);
+        });
+      }
+
+      q.words.forEach((wordText, idx) => {
+        const isUsed = builderSelected.some((item) => item.idx === idx);
+        const chip = document.createElement("button");
+        chip.className = "word-chip";
+        chip.textContent = wordText;
+        chip.disabled = isUsed;
+        chip.onclick = () => {
+          builderSelected.push({ idx, text: wordText });
+          renderBuilderState(q);
+        };
+        bank.appendChild(chip);
+      });
+    }
+
+    function checkBuilderAnswer() {
+      const q = currentLesson.questions[currentQIndex];
+      if (builderSelected.length === 0) return;
+
+      const userPhrase = builderSelected.map((w) => w.text).join(" ");
+      const correctPhrase = q.answer.join(" ");
+
+      if (userPhrase === correctPhrase) {
+        document.getElementById("checkBuilderBtn").classList.add("hidden");
+        document.querySelectorAll("#builderContainer .word-chip").forEach((c) => (c.disabled = true));
+
+        if (!currentQuestionFailedOnce) {
+          firstAttemptResults.push({
+            qIndex: currentQIndex + 1,
+            tag: q.tag || "Конструктор",
+            passedFirstTry: true,
+            userFirstChoice: userPhrase,
+            correctText: correctPhrase
+          });
+        }
+
+        showFeedback("ok", q.explanation || "Супер! Фраза собрана идеально.");
+        document.getElementById("nextQuestionBtn").classList.remove("hidden");
+      } else {
+        if (!currentQuestionFailedOnce) {
+          currentQuestionFailedOnce = true;
+          firstAttemptResults.push({
+            qIndex: currentQIndex + 1,
+            tag: q.tag || "Конструктор",
+            passedFirstTry: false,
+            userFirstChoice: userPhrase,
+            correctText: correctPhrase
+          });
+        }
+        showFeedback("bad", (q.hint || "Проверь порядок слов или предлоги.") + " Поправь фразу и нажми «Проверить».");
+      }
+    }
+
+    function showFeedback(type, text) {
+      const box = document.getElementById("feedbackBox");
+      box.className = "feedback-box " + type;
+      const icon = type === "ok" ? "✅ " : type === "warn" ? "✨ " : "💡 ";
+      box.textContent = icon + text;
+      box.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      currentQIndex++;
+      if (currentQIndex < currentLesson.questions.length) {
+        renderQuestion();
+      } else {
+        finishLesson();
+      }
+    }
+
+    async function finishLesson() {
+      stopAudio();
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("stepIndicator").textContent = "Готово!";
+      document.getElementById("questionStep").classList.add("hidden");
+      document.getElementById("summaryStep").classList.remove("hidden");
+
+      const total = currentLesson.questions.length;
+      const correctFirst = firstAttemptResults.filter((r) => r.passedFirstTry).length;
+      const elapsedSec = Math.max(1, Math.round((Date.now() - startTime) / 1000));
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = String(elapsedSec % 60).padStart(2, "0");
+      const timeFormatted = `${mins}:${secs}`;
+
+      const starsEarned = correctFirst * 10 + 20;
+
+      // Save local progress
+      const progress = getProgress();
+      const alreadyDone = Boolean(progress.completed[currentLesson.id]);
+      progress.completed[currentLesson.id] = {
+        score: correctFirst,
+        total: total,
+        date: new Date().toISOString()
+      };
+      if (!alreadyDone) {
+        progress.stars = (progress.stars || 0) + starsEarned;
+      }
+      saveProgress(progress);
+
+      document.getElementById("sumScore").textContent = `${correctFirst}/${total}`;
+      document.getElementById("sumTime").textContent = timeFormatted;
+      document.getElementById("sumStars").textContent = alreadyDone ? "Повтор" : `+${starsEarned} ⭐`;
+      document.getElementById("sumTitle").textContent =
+        correctFirst === total ? "Идеально! Без единой ошибки!" : "Миссия выполнена!";
+      document.getElementById("sumSubtitle").textContent = `${currentLesson.day} — ${currentLesson.title}`;
+
+      const mistakes = firstAttemptResults.filter((r) => !r.passedFirstTry);
+      const mistakesBox = document.getElementById("mistakesReviewBox");
+      const mistakesList = document.getElementById("mistakesList");
+
+      if (mistakes.length > 0) {
+        mistakesBox.classList.remove("hidden");
+        mistakesList.innerHTML = mistakes
+          .map(
+            (m) =>
+              `<li><strong>Вопрос ${m.qIndex} (${m.tag}):</strong> «${m.userFirstChoice}» → правильно: <strong>«${m.correctText}»</strong></li>`
+          )
+          .join("");
+      } else {
+        mistakesBox.classList.add("hidden");
+      }
+
+      // Build report text
+      const langTag = currentLesson.lang === "es" ? "🇪🇸 ES" : "🇬🇧 EN";
+      let report = `🎯 Отчет: Маргарита (${langTag})\n`;
+      report += `📘 ${currentLesson.day}: ${currentLesson.title}\n`;
+      report += `⏱ Время: ${timeFormatted}\n`;
+      report += `✅ С первой попытки: ${correctFirst} из ${total}\n`;
+
+      if (mistakes.length === 0) {
+        report += `🔥 Ошибок нет!`;
+      } else {
+        report += `\n⚠️ Ошибки (первая попытка):\n`;
+        mistakes.forEach((m) => {
+          report += `• №${m.qIndex} (${m.tag}): "${m.userFirstChoice}" вместо "${m.correctText}"\n`;
+        });
+      }
+
+      lastReportText = report;
+      await sendReport({
+        lessonId: currentLesson.id,
+        day: currentLesson.day,
+        title: currentLesson.title,
+        lang: currentLesson.lang,
+        score: correctFirst,
+        total: total,
+        time: timeFormatted,
+        reportText: report
+      });
+    }
+
+    async function sendReport(payload) {
+      const statusBox = document.getElementById("tgStatusBox");
+      const webhookUrl = (typeof APP_CONFIG !== "undefined" && APP_CONFIG.webhookUrl || "").trim();
+
+      if (!webhookUrl) {
+        statusBox.innerHTML =
+          "ℹ️ Облачный скрипт (Google Apps Script) пока не подключен в <code>lessons.js</code>. Нажми кнопку ниже, чтобы скопировать отчет вручную.";
+        return;
+      }
+
+      try {
+        const res = await fetch(webhookUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok || res.type === "opaque") {
+          statusBox.innerHTML = "✅ <strong>Отчет отправлен папе, а напоминания на сегодня отключены!</strong>";
+          statusBox.style.borderColor = "rgba(16, 185, 129, 0.5)";
+        } else {
+          statusBox.innerHTML = "⚠️ Не удалось доставить отчет автоматически. Нажми «Скопировать отчет вручную» и скинь папе.";
+        }
+      } catch (err) {
+        statusBox.innerHTML = "⚠️ Нет связи с сервером отчетов. Нажми «Скопировать отчет вручную» и скинь папе в чат.";
+      }
+    }
+
+    function copyReportToClipboard() {
+      if (!lastReportText) return;
+      navigator.clipboard.writeText(lastReportText).then(() => {
+        const btn = document.getElementById("copyReportBtn");
+        btn.textContent = "✅ Скопировано! Вставь в чат папе";
+        setTimeout(() => {
+          btn.textContent = "📋 Скопировать отчет вручную";
+        }, 2500);
+      });
+    }
+
+    function exitLesson() {
+      stopAudio();
+      document.getElementById("lessonView").classList.add("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      renderHome();
+    }
+
+    function resetAllProgress() {
+      if (confirm("Точно сбросить все пройденные уроки и звездочки на этом планшете?")) {
+        localStorage.removeItem("lq_progress_v2");
+        renderHome();
+      }
+    }
+
+    // Initialize
+    renderHome();
+  </script>
+</body>
+</html>
