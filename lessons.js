@@ -4,7 +4,7 @@
 // Вставь сюда ссылку Web App, которую выдаст Google Apps Script при публикации.
 // ============================================================================
 const APP_CONFIG = {
-  webhookUrl: "" // Например: "https://script.google.com/macros/s/AKfycb.../exec"
+  webhookUrl: "https://script.google.com/macros/s/AKfycbzr-qKwl4HmhjWL4xvkqS-qOFIPseaeMYqdd9nNr_ecHdI_9bwbgOxY47nslQX3Woghbw/exec"
 };
 
 // ============================================================================
